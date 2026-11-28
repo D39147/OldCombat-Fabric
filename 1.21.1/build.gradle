@@ -1,0 +1,48 @@
+plugins {
+    id 'fabric-loom' version '1.13.6'
+    id 'maven-publish'
+}
+
+version = project.properties["mod_version"] ?: "1.5.1"
+group = project.properties["maven_group"] ?: "com.example.oldcombat"
+
+base {
+    archivesName = project.properties["archives_base_name"] ?: "oldcombat-fabric"
+}
+
+repositories {
+    // mavenCentral 与 fabric maven 由 loom 自动添加
+}
+
+dependencies {
+    // ===== 本变体：Minecraft 1.21.1（Java 21）=====
+    minecraft "com.mojang:minecraft:1.21.1"
+    mappings "net.fabricmc:yarn:1.21.1+build.3:v2"
+    modImplementation "net.fabricmc:fabric-loader:0.19.3"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.15+1.21.1"
+}
+
+processResources {
+    def props = [version: version]
+    inputs.properties props
+    filesMatching("fabric.mod.json") {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// 不强制生成客户端/服务端 run 配置（如需用 IDE 直接调试可加回）
+loom {
+    runs {
+        // 留空即可
+    }
+}
